@@ -1,463 +1,540 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vysakh | Be back soon</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2319171d'/%3E%3Ctext x='50%25' y='55%25' font-family='-apple-system, sans-serif' font-weight='900' font-size='14' fill='%23ffffff' text-anchor='middle' dominant-baseline='middle'%3EV%3C/text%3E%3C/svg%3E">
-    <style>
-        /* --- Reset & Base Styles --- */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden; /* Strict no-scroll constraint for desktop */
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-            background-color: #0b0d10; 
-            color: #f0f4f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* --- Ambient Motion Background --- */
-        .bg-glow-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            overflow: hidden;
-            filter: blur(130px); 
-            opacity: 0.55;
-            pointer-events: none;
-        }
-
-        .glow-ball {
-            position: absolute;
-            border-radius: 50%;
-            mix-blend-mode: screen;
-            transform: translate3d(0, 0, 0); 
-            will-change: transform;
-        }
-
-        .glow-ball.one {
-            width: 65vw;
-            height: 65vw;
-            top: -20%;
-            left: -10%;
-            background: radial-gradient(circle, rgba(74, 144, 226, 0.35) 0%, rgba(0,0,0,0) 70%);
-        }
-
-        .glow-ball.two {
-            width: 55vw;
-            height: 55vw;
-            bottom: -15%;
-            right: -10%;
-            background: radial-gradient(circle, rgba(155, 81, 224, 0.3) 0%, rgba(0,0,0,0) 70%);
-        }
-
-        .glow-ball.three {
-            width: 45vw;
-            height: 45vw;
-            top: 25%;
-            left: 35%;
-            background: radial-gradient(circle, rgba(224, 81, 184, 0.15) 0%, rgba(0,0,0,0) 70%);
-        }
-
-        /* --- Content Layout --- */
-        .content-card {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            padding: 2rem;
-            max-width: 560px;
-            width: 90%;
-        }
-
-        /* --- Motion Intros --- */
-        .reveal-item {
-            opacity: 0;
-            transform: translateY(16px);
-            animation: cubicReveal 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes cubicReveal {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .delay-0 { animation-delay: 0.1s; }
-        .delay-1 { animation-delay: 0.25s; }
-        .delay-2 { animation-delay: 0.4s; }
-
-        /* Typography */
-        h1 {
-            font-size: 2.4rem;
-            font-weight: 400;
-            letter-spacing: -0.02em;
-            margin-bottom: 1.2rem;
-            color: #ffffff;
-            line-height: 1.25;
-        }
-
-        p {
-            font-size: 1.05rem;
-            font-weight: 300;
-            line-height: 1.6;
-            color: #9aa0a6; 
-            margin-bottom: 2.5rem;
-        }
-
-        /* --- Flexible Button Architecture --- */
-        .links-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 0.75rem;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.75rem 1.35rem;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 100px;
-            color: #e3def2;
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 400;
-            letter-spacing: 0.01em;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .btn:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(155, 81, 224, 0.4);
-            color: #ffffff;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(155, 81, 224, 0.1);
-        }
-
-        /* Distinct premium styling logic for the resume action pill */
-        .btn.resume-btn {
-            background: rgba(155, 81, 224, 0.06);
-            border-color: rgba(155, 81, 224, 0.2);
-            color: #ffffff;
-        }
-
-        .btn.resume-btn:hover {
-            background: rgba(155, 81, 224, 0.15);
-            border-color: rgba(155, 81, 224, 0.6);
-        }
-
-        /* --- Header / Footer Structure --- */
-        .utility-header {
-            position: absolute;
-            top: 2rem;
-            left: 0;
-            width: 100%;
-            padding: 0 2.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 3;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-        }
-
-        .brand-owner {
-            font-size: 0.95rem;
-            font-weight: 500;
-            letter-spacing: 0.06em;
-            display: inline-block;
-            position: relative;
-            color: rgb(165, 173, 184);
-            white-space: nowrap; 
-        }
-
-        .brand-owner::after {
-            content: "Vysakh S"; 
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(
-                105deg, 
-                rgba(255, 255, 255, 0) 20%, 
-                rgba(255, 255, 255, 1) 40%, 
-                rgba(255, 255, 255, 0) 60%,
-                rgba(255, 255, 255, 0) 80%
-            );
-            background-size: 200% 100%;
-            background-repeat: no-repeat;
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: elegantSweep 4.5s cubic-bezier(0.0, 1, 0.5, 1) infinite;
-            pointer-events: none;
-        }
-
-        @keyframes elegantSweep {
-            0% { background-position: 200% center; }
-            30% { background-position: -120% center; }
-            100% { background-position: -120% center; }
-        }
-
-        #local-clock {
-            font-size: 0.8rem;
-            font-weight: 400;
-            color: #6c727a;
-        }
-
-        .utility-footer {
-            position: absolute;
-            bottom: 2rem;
-            left: 0;
-            width: 100%;
-            padding: 0 2.5rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.8rem;
-            z-index: 3;
-            font-size: 0.8rem;
-            text-align: center;
-        }
-
-        .description-line {
-            font-weight: 300;
-            color: #6c727a;
-            letter-spacing: 0.02em;
-        }
-
-        .freelance-status {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            font-weight: 400;
-            color: #a1a7b0;
-            letter-spacing: 0.02em;
-        }
-
-        .status-dot {
-            width: 6px;
-            height: 6px;
-            background-color: #34c759;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #34c759;
-            animation: pulseGlow 2s infinite ease-in-out;
-        }
-
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 0.6; transform: scale(0.9); }
-            50% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 12px #34c759; }
-        }
-
-        /* --- Media Queries --- */
-        @media (max-width: 600px) {
-            html, body {
-                height: auto;
-                min-height: 100vh;
-                overflow-y: auto;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                padding: 1.5rem 0;
-            }
-
-            .bg-glow-container {
-                position: fixed; 
-                filter: blur(110px); 
-                opacity: 0.75; 
-            }
-
-            .glow-ball { mix-blend-mode: normal; }
-
-            .glow-ball.one {
-                width: 130vw; 
-                height: 130vw;
-                top: -25%;
-                left: -30%;
-                background: radial-gradient(circle, rgba(74, 144, 226, 0.45) 0%, rgba(0,0,0,0) 70%);
-            }
-
-            .glow-ball.two {
-                width: 120vw;
-                height: 120vw;
-                bottom: -20%;
-                right: -25%;
-                background: radial-gradient(circle, rgba(155, 81, 224, 0.4) 0%, rgba(0,0,0,0) 70%);
-            }
-
-            .glow-ball.three {
-                width: 100vw;
-                height: 100vw;
-                top: 20%;
-                left: 0%;
-                background: radial-gradient(circle, rgba(224, 81, 184, 0.25) 0%, rgba(0,0,0,0) 70%);
-            }
-
-            h1 { font-size: 1.85rem; margin-bottom: 1rem; }
-            p { font-size: 0.95rem; margin-bottom: 2rem; }
-
-            .utility-header { 
-                position: relative; 
-                top: 0;
-                flex-direction: column; 
-                gap: 0.6rem; 
-                padding: 0 1rem;
-            }
-
-            .content-card { margin: 2rem 0; }
-
-            .links-container { 
-                flex-direction: column; 
-                width: 100%; 
-                gap: 0.65rem;
-            }
-            
-            .btn { 
-                justify-content: center; 
-                width: 100%;
-                padding: 0.85rem 1rem; 
-            }
-
-            .utility-footer { 
-                position: relative; 
-                bottom: 0;
-                padding: 0 1.2rem;
-                gap: 0.6rem;
-            }
-
-            .description-line {
-                font-size: 0.75rem;
-                line-height: 1.4;
-            }
-        }
-
-        @media (min-width: 601px) and (max-height: 600px) {
-            body, html { overflow-y: auto; }
-            .utility-header, .utility-footer { position: relative; top: 0; bottom: 0; padding: 1.5rem 0; }
-            .content-card { padding: 1rem 0; margin: 2rem 0; }
-        }
-    </style>
+<meta charset="utf-8">
+<title>Vysakh S, UI/UX &amp; Product Designer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Vysakh S is a UI/UX and product designer. Selected work across product design, UX research, branding and graphic design.">
+<meta name="theme-color" content="#000000">
+<!-- the preview when the link is shared: the picture needs its full web address -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vysakh S, UI/UX &amp; Product Designer">
+<meta property="og:description" content="Selected work across product design, UX research, branding and graphic design.">
+<meta property="og:image" content="https://vysakhs.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5.69 -5.8 36 36'%3E%3Crect x='-5.69' y='-5.8' width='36' height='36' rx='9' fill='%236e3bff'/%3E%3Cpath d='M2.9 4.2 11.28 20.2H12.68C15.68 20.2 18.26 18.6 18.86 16.1 19.39 13.9 18.03 12.9 16.5 12.2 14.97 11.5 13.61 10.5 14.14 8.3 14.74 5.8 17.32 4.2 20.32 4.2H21.72' fill='none' stroke='%23fff' stroke-width='3.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&amp;display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>
+/* decides before the first paint which version comes, so nothing jumps: the ring, or the calm page. If the scripts never arrive, the calm page returns. */
+(function (d) {
+  var tall = innerWidth / innerHeight < .95, low = !tall && innerHeight < 540, ring = window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  d.className = 'js' + (ring ? ' live' : '') + (tall ? ' tall' : '') + (low ? ' low' : '');
+  setTimeout(function () { if (!window.__site) d.classList.remove('live'); }, 6000);
+})(document.documentElement);
+</script>
 </head>
 <body>
+<a class="skip" href="#work">Skip to the work</a>
+<canvas id="ring" aria-hidden="true"></canvas>
 
-    <header class="utility-header">
-        <div class="brand-owner">Vysakh S</div>
-        <div id="local-clock">BENGALURU, IN — --:-- --</div>
-    </header>
+<header class="bar" data-tone="dark">
+  <a class="me" href="#top" aria-label="Vysakh S, to the top"><svg class="mark" viewBox=".31 .2 24 24" aria-hidden="true"><path class="base" pathLength="1" d="M2.9 4.2 11.28 20.2H12.68C15.68 20.2 18.26 18.6 18.86 16.1 19.39 13.9 18.03 12.9 16.5 12.2 14.97 11.5 13.61 10.5 14.14 8.3 14.74 5.8 17.32 4.2 20.32 4.2H21.72"/><path class="run" pathLength="1" d="M2.9 4.2 11.28 20.2H12.68C15.68 20.2 18.26 18.6 18.86 16.1 19.39 13.9 18.03 12.9 16.5 12.2 14.97 11.5 13.61 10.5 14.14 8.3 14.74 5.8 17.32 4.2 20.32 4.2H21.72"/></svg><span>Vysakh S</span></a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#profile">Profile</a></nav>
+  <a class="pill" href="#contact">Get in touch</a>
+  <button type="button" class="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16"/><path d="M4 15.5h16"/></svg></button>
+</header>
 
-    <div class="bg-glow-container">
-        <div class="glow-ball one" id="ball1"></div>
-        <div class="glow-ball two" id="ball2"></div>
-        <div class="glow-ball three" id="ball3"></div>
+<main>
+  <section class="hero" id="top" data-tone="dark">
+    <div class="wrap">
+      <p class="hello">Vysakh S <span>UI/UX &amp; Product Designer</span></p>
+      <h1>Designing with curiosity. <span>Growing with every problem.</span></h1>
+      <p class="sub">Selected work across product design, UX research, branding and graphic design.</p>
+      <a class="btn" href="#work">See the work</a>
     </div>
+  </section>
 
-    <div class="content-card">
-        <h1 class="reveal-item delay-0">Refining my digital space.</h1>
-        <p class="reveal-item delay-1">I am currently restructuring my portfolio website to introduce a completely elevated creative experience. I'll be back soon.<br>And in the meantime, let's connect.</p>
-
-        <div class="links-container reveal-item delay-2">
-            <!-- View Portfolio PDF Button (Native New Tab Link) -->
-            <a href="Vysakh_S_Portfolio_L.pdf" target="_blank" rel="noopener" class="btn resume-btn">View Portfolio PDF</a>
-            
-            <a href="Vysakh_S_Product_Designer_Resume_2026.pdf" download="Vysakh_S_Product_Designer_Resume_2026.pdf" class="btn">Download Resume</a>
-            <button class="btn" id="email-btn" data-email="vysakh.official98@gmail.com">Email Me</button>
-            <a href="https://wa.me/917022017654" target="_blank" rel="noopener" class="btn">WhatsApp</a>
-            <a href="https://www.behance.net/Vysakh_98" target="_blank" rel="noopener" class="btn">Behance</a>
-            <a href="https://www.linkedin.com/in/vysakhdesigns/" target="_blank" rel="noopener" class="btn">LinkedIn</a>
-        </div>
+  <section class="intro" id="about" data-tone="dark">
+    <div class="pin">
+      <img class="face" src="img/portrait.jpg" width="853" height="853" alt="Portrait of Vysakh S">
+      <div class="text">
+        <h2 class="vh">About me</h2>
+        <p class="read">I have over three years of experience designing digital products across SaaS, enterprise and mobile platforms. My work combines user research, interaction design and visual storytelling to transform complex problems into intuitive, user centered experiences. Having collaborated with teams in India and the UAE, I focus on creating scalable, accessible and impactful solutions that align user needs with business goals.</p>
+        <ul class="nums"><li><b>3 years</b><span>of professional experience</span></li><li><b>30+</b><span>digital products designed</span></li><li><b>1 year</b><span>of design in Dubai</span></li></ul>
+      </div>
     </div>
+  </section>
 
-    <footer class="utility-footer">
-        <div class="freelance-status">
-            <span class="status-dot"></span>
-            <span>Available for freelance opportunities</span>
+  <section class="stage" id="work" data-tone="dark" aria-label="Selected projects">
+    <div class="pin">
+      <h2 class="vh">Selected projects</h2>
+      <ol class="projects">
+        <li class="leg"><span>GameApp Tech, <i>Dec 2021 – Sep 2023</i></span> <b>Bengaluru</b></li>
+        <li class="proj" id="p-compliopro-x">
+          <p class="count"><b>1 of 9</b> GameApp Tech, Bengaluru</p>
+          <h3>ComplioPro-X</h3>
+          <p class="kind">Enterprise compliance platform</p>
+          <img class="still" src="img/still-compliopro-x.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="ComplioPro-X: the interface with its parts lifted off">
+          <ol class="steps">
+            <li><button type="button">Challenge</button><div><div><p>Traditional compliance training was often passive and content heavy, which made it difficult to sustain learner engagement and course completion.</p></div></div></li>
+            <li><button type="button">My part</button><div><div><p>I designed the learner journeys, interactive assessments, gamification mechanics, progress tracking and reusable UI patterns across the platform.</p></div></div></li>
+            <li><button type="button">Result</button><div><div><p class="num">30%</p><p>increase in training completion. User retention improved by 90%.</p></div></div></li>
+          </ol>
+          <a class="btn" href="#compliopro-x">Read the case study <span>1 min</span></a>
+        </li>
+        <li class="proj" id="p-little-guru">
+          <p class="count"><b>2 of 9</b> GameApp Tech, Bengaluru</p>
+          <h3>Little Guru</h3>
+          <p class="kind">Gamified Sanskrit learning app</p>
+          <img class="still" src="img/still-little-guru.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Little Guru: the interface with its parts lifted off">
+          <ol class="steps">
+            <li><button type="button">Challenge</button><div><div><p>Make Sanskrit, a traditionally complex language, more approachable and engaging for learners of different ages and from different parts of the world.</p></div></div></li>
+            <li><button type="button">My part</button><div><div><p>I designed the key learning journeys, lesson interactions, progress experiences and gamified interfaces for the mobile app.</p></div></div></li>
+            <li><button type="button">Result</button><div><div><p class="num say">Launched by the Indian Council for Cultural Relations</p><p>Officially launched by the council, available worldwide and promoted internationally through Indian embassies.</p></div></div></li>
+          </ol>
+          <a class="btn" href="#little-guru">Read the case study <span>1 min</span></a>
+        </li>
+        <li class="proj" id="p-moyenne-island">
+          <p class="count"><b>3 of 9</b> GameApp Tech, Bengaluru</p>
+          <h3>Moyenne Island</h3>
+          <p class="kind">Interactive tourism guide</p>
+          <img class="still" src="img/still-moyenne-island.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Moyenne Island: the interface with its parts lifted off">
+          <ol class="steps">
+            <li><button type="button">Challenge</button><div><div><p>Turn the island’s history, biodiversity and points of interest into an engaging digital experience for the visitors exploring it.</p></div></div></li>
+            <li><button type="button">My part</button><div><div><p>I designed the mobile experience across island exploration, interactive maps, flora and fauna, points of interest and visitor journeys.</p></div></div></li>
+            <li><button type="button">Result</button><div><div><p class="num say">The official app of Moyenne Island</p><p>Launched by the then President of Seychelles, Wavel Ramkalawan, and available to visitors worldwide.</p></div></div></li>
+          </ol>
+          <a class="btn" href="#moyenne-island">Read the case study <span>1 min</span></a>
+        </li>
+        <li class="proj" id="p-go-mmt">
+          <p class="count"><b>4 of 9</b> GameApp Tech, Bengaluru</p>
+          <h3>Go MMT</h3>
+          <p class="kind">Employee training for MakeMyTrip</p>
+          <img class="still" src="img/still-go-mmt.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Go MMT: the interface with its parts lifted off">
+          <ol class="steps">
+            <li><button type="button">Challenge</button><div><div><p>Corporate onboarding and training can become repetitive and difficult to navigate, which makes employees less likely to engage with essential content.</p></div></div></li>
+            <li><button type="button">My part</button><div><div><p>I designed gamified learning journeys, interactive modules, assessments and progress experiences for employees across the platform.</p></div></div></li>
+            <li><button type="button">Result</button><div><div><p class="num">99%</p><p>training completion rate, reported by the client.</p></div></div></li>
+          </ol>
+          <a class="btn" href="#go-mmt">Read the case study <span>1 min</span></a>
+        </li>
+        <li class="leg"><span>White Paper Alliance, <i>Apr 2024 – Apr 2025</i></span> <b>Dubai</b></li>
+        <li class="proj" id="p-ishmat">
+          <p class="count"><b>5 of 9</b> White Paper Alliance, Dubai</p>
+          <h3>Ishmat</h3>
+          <p class="kind">Premium athleisure store</p>
+          <img class="still" src="img/still-ishmat.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Ishmat: the interface with its parts lifted off">
+          <ol class="steps">
+            <li><button type="button">Challenge</button><div><div><p>Create a premium shopping experience that shows an extensive athleisure collection while keeping product discovery intuitive and visually engaging.</p></div></div></li>
+            <li><button type="button">My part</button><div><div><p>I designed the key shopping journeys, product discovery, responsive interfaces and visual systems across the platform.</p></div></div></li>
+            <li><button type="button">Result</button><div><div><p class="num say">One store, every screen</p><p>A responsive e-commerce experience across desktop and mobile, with a scalable design that is ready for product launches.</p></div></div></li>
+          </ol>
+          <a class="btn" href="#ishmat">Read the case study <span>1 min</span></a>
+        </li>
+        <li class="proj" id="p-score-pro">
+          <p class="count"><b>6 of 9</b> White Paper Alliance, Dubai</p>
+          <h3>Score Pro</h3>
+          <p class="kind">Live sports scoring app</p>
+          <img class="still" src="img/still-score-pro.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Score Pro: the interface with its parts lifted off">
+          <ol class="steps">
+            <li><button type="button">Challenge</button><div><div><p>Present live scores, fixtures and match states in a compact mobile interface, while keeping rapidly changing information easy to scan.</p></div></div></li>
+            <li><button type="button">My part</button><div><div><p>I designed the core mobile journeys, live score interfaces, match states, navigation and reusable components for the app.</p></div></div></li>
+            <li><button type="button">Result</button><div><div><p class="num">20%</p><p>improvement in task completion during testing.</p></div></div></li>
+          </ol>
+          <a class="btn" href="#score-pro">Read the case study <span>1 min</span></a>
+        </li>
+        <li class="proj" id="p-playsta">
+          <p class="count"><b>7 of 9</b> White Paper Alliance, Dubai</p>
+          <h3>Playsta</h3>
+          <p class="kind">Digital entertainment and iGaming platform</p>
+          <img class="still" src="img/still-playsta.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Playsta: the interface with its parts lifted off">
+          <ol class="steps">
+            <li><button type="button">Challenge</button><div><div><p>Organise a content-heavy platform of sports, live events, casino games and promotions without overwhelming users.</p></div></div></li>
+            <li><button type="button">My part</button><div><div><p>I designed high-density interfaces, game discovery journeys, promotional experiences and scalable UI patterns across the platform.</p></div></div></li>
+            <li><button type="button">Result</button><div><div><p class="num">40%</p><p>improvement in user engagement, reported by the client.</p></div></div></li>
+          </ol>
+          <a class="btn" href="#playsta">Read the case study <span>1 min</span></a>
+        </li>
+        <li class="proj" id="p-gaming-godfather">
+          <p class="count"><b>8 of 9</b> White Paper Alliance, Dubai</p>
+          <h3>Gaming Godfather</h3>
+          <p class="kind">B2B platform for gaming operators</p>
+          <img class="still" src="img/still-gaming-godfather.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Gaming Godfather: the interface with its parts lifted off">
+          <ol class="steps">
+            <li><button type="button">Challenge</button><div><div><p>Present complex sportsbook, casino, exchange and back office solutions clearly to operators who are evaluating several enterprise products.</p></div></div></li>
+            <li><button type="button">My part</button><div><div><p>I designed product discovery journeys, enterprise interfaces, responsive layouts and scalable UI components across the platform.</p></div></div></li>
+            <li><button type="button">Result</button><div><div><p class="num">60%</p><p>increase in sales enquiries and 35% revenue growth, reported by the client.</p></div></div></li>
+          </ol>
+          <a class="btn" href="#gaming-godfather">Read the case study <span>1 min</span></a>
+        </li>
+        <li class="leg"><span>Freelance, <i>May 2025 – July 2026</i></span> <b>Bengaluru</b></li>
+        <li class="proj" id="p-felt" data-drawn="52">
+          <p class="count"><b>9 of 9</b> Self initiated, in progress</p>
+          <h3>Felt</h3>
+          <p class="kind">Emotional memory and reflection app</p>
+          <img class="still" src="img/still-felt.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Felt: the wireframes with their parts lifted off">
+          <ol class="steps">
+            <li><button type="button">Challenge</button><div><div><p>Meaningful conversations, emotions and unspoken thoughts are often forgotten or left unprocessed, especially for neurodivergent people.</p></div></div></li>
+            <li><button type="button">My part</button><div><div><p>I interviewed five participants, turned what I learned into user stories, and designed the flows and the first screens.</p></div></div></li>
+            <li><button type="button">Today</button><div><div><p class="num say">Still being drawn</p><p>Felt is in progress. The research and flows are in place, the screens are on their way.</p></div></div></li>
+          </ol>
+          <a class="btn" href="#felt">Read the case study <span>2 min</span></a>
+        </li>
+      </ol>
+      <div class="notes" aria-hidden="true"><p><i></i><span></span></p><p><i></i><span></span></p><p><i></i><span></span></p></div>
+      <div class="all">
+        <h3>All nine projects</h3>
+        <p>Choose one to read the case study.</p>
+        <ul><li><a href="#compliopro-x"><b>ComplioPro-X</b><span>Enterprise compliance platform</span></a></li><li><a href="#little-guru"><b>Little Guru</b><span>Gamified Sanskrit learning app</span></a></li><li><a href="#moyenne-island"><b>Moyenne Island</b><span>Interactive tourism guide</span></a></li><li><a href="#go-mmt"><b>Go MMT</b><span>Employee training for MakeMyTrip</span></a></li><li><a href="#ishmat"><b>Ishmat</b><span>Premium athleisure store</span></a></li><li><a href="#score-pro"><b>Score Pro</b><span>Live sports scoring app</span></a></li><li><a href="#playsta"><b>Playsta</b><span>Digital entertainment and iGaming platform</span></a></li><li><a href="#gaming-godfather"><b>Gaming Godfather</b><span>B2B platform for gaming operators</span></a></li><li><a href="#felt"><b>Felt</b><span>Emotional memory and reflection app</span></a></li></ul>
+      </div>
+      <nav class="dock" aria-label="Projects">
+        <button type="button" class="round" data-dir="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <ol><li><a href="#p-compliopro-x" aria-label="1 of 9, ComplioPro-X"><i></i><span>ComplioPro-X</span></a></li><li><a href="#p-little-guru" aria-label="2 of 9, Little Guru"><i></i><span>Little Guru</span></a></li><li><a href="#p-moyenne-island" aria-label="3 of 9, Moyenne Island"><i></i><span>Moyenne Island</span></a></li><li><a href="#p-go-mmt" aria-label="4 of 9, Go MMT"><i></i><span>Go MMT</span></a></li><li><a href="#p-ishmat" aria-label="5 of 9, Ishmat"><i></i><span>Ishmat</span></a></li><li><a href="#p-score-pro" aria-label="6 of 9, Score Pro"><i></i><span>Score Pro</span></a></li><li><a href="#p-playsta" aria-label="7 of 9, Playsta"><i></i><span>Playsta</span></a></li><li><a href="#p-gaming-godfather" aria-label="8 of 9, Gaming Godfather"><i></i><span>Gaming Godfather</span></a></li><li><a href="#p-felt" aria-label="9 of 9, Felt"><i></i><span>Felt</span></a></li></ol>
+        <button type="button" class="round" data-dir="1" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+      </nav>
+    </div>
+  </section>
+
+  <section class="own" id="independent" data-tone="dark" data-nav="work">
+    <div class="wrap">
+      <h2>Independent work. <span>My design work across digital products, brand identities and visual experiences.</span></h2>
+      <ul class="nums"><li><b>20+</b><span>projects</span></li><li><b>14+</b><span>industries</span></li><li><b>100+</b><span>digital and print creatives</span></li></ul>
+      <div class="tabs" role="group" aria-label="Filter the work"><button type="button" aria-pressed="true" data-show="all">All</button><button type="button" aria-pressed="false" data-show="product">Product design</button><button type="button" aria-pressed="false" data-show="brand">Brand and graphic</button></div>
+      <ul class="grid" id="grid">
+        <li data-kind="product"><a href="#movr"><span class="pic"><img src="img/movr.jpg" width="1300" height="807" loading="lazy" decoding="async" alt=""></span><b>MOVR</b><span>AI health and wellness</span></a></li>
+        <li data-kind="product"><a href="#vision-pro"><span class="pic"><img src="img/visionpro.jpg" width="1300" height="1210" loading="lazy" decoding="async" alt="" style="object-position:50% 60%"></span><b>Apple Vision Pro concepts</b><span>Spatial computing</span></a></li>
+        <li data-kind="product"><a href="#sahim-souq"><span class="pic"><img src="img/sahim.jpg" width="1500" height="705" loading="lazy" decoding="async" alt="" style="object-position:42% 50%"></span><b>Sahim Souq</b><span>FinTech, bilingual web and mobile</span></a></li>
+        <li data-kind="brand"><a href="#refrocast-tech"><span class="pic"><img src="img/refrocast.jpg" width="1300" height="807" loading="lazy" decoding="async" alt=""></span><b>Refrocast-Tech</b><span>Industrial engineering, branding</span></a></li>
+        <li data-kind="product"><a href="#tiktik-shop"><span class="pic"><img src="img/tiktik.jpg" width="1300" height="807" loading="lazy" decoding="async" alt=""></span><b>TikTik Shop</b><span>AI fashion e-commerce</span></a></li>
+        <li data-kind="brand"><a href="#middle-east-fuji"><span class="pic"><img src="img/fuji.jpg" width="1600" height="574" loading="lazy" decoding="async" alt="" style="object-position:52% 50%"></span><b>Middle East Fuji</b><span>Brand identity</span></a></li>
+        <li data-kind="product" class="later"><a href="#sketch-brahma"><span class="pic"><img src="img/sketchbrahma.jpg" width="1500" height="705" loading="lazy" decoding="async" alt="" style="object-position:30% 50%"></span><b>Sketch Brahma</b><span>Dashboard UX</span></a></li>
+        <li data-kind="brand" class="later"><a href="#sakura-patisserie"><span class="pic"><img src="img/sakura.jpg" width="1600" height="499" loading="lazy" decoding="async" alt="" style="object-position:18% 50%"></span><b>Sakura Patisserie</b><span>Hospitality, brand concept</span></a></li>
+        <li data-kind="product" class="later"><a href="#brioche"><span class="pic"><img src="img/brioche.jpg" width="1300" height="1210" loading="lazy" decoding="async" alt="" style="object-position:50% 40%"></span><b>Brioche</b><span>Recruitment SaaS, web and mobile</span></a></li>
+        <li data-kind="brand" class="later"><a href="#raga"><span class="pic"><img src="img/raga.jpg" width="1200" height="759" loading="lazy" decoding="async" alt=""></span><b>Raga</b><span>Restaurant identity</span></a></li>
+        <li data-kind="product" class="later"><a href="#ela"><span class="pic"><img src="img/ela.jpg" width="1600" height="498" loading="lazy" decoding="async" alt="" style="object-position:46% 50%"></span><b>Éla</b><span>Plant care, mobile and web</span></a></li>
+        <li data-kind="brand" class="later"><a href="#groden"><span class="pic"><img src="img/groden.jpg" width="1500" height="705" loading="lazy" decoding="async" alt="" style="object-position:50% 50%"></span><b>Groden</b><span>Petroleum and energy, brand identity</span></a></li>
+        <li data-kind="brand" class="later"><a href="#yureka-kitchen"><span class="pic"><img src="img/yureka.jpg" width="1300" height="1110" loading="lazy" decoding="async" alt="" style="object-position:50% 40%"></span><b>Yureka Kitchen</b><span>Food and beverage, complete brand identity</span></a></li>
+        <li data-kind="brand" class="later"><a href="#blooming-tales"><span class="pic"><img src="img/blooming.jpg" width="1300" height="1210" loading="lazy" decoding="async" alt=""></span><b>Blooming Tales Cafe</b><span>Social media campaigns and print</span></a></li>
+        <li data-kind="brand" class="later"><a href="#imperial-alliance"><span class="pic"><img src="img/imperial.jpg" width="1200" height="759" loading="lazy" decoding="async" alt=""></span><b>Imperial Alliance</b><span>Real estate brand identity</span></a></li>
+        <li data-kind="product" class="later"><a href="#smart-food-safe"><span class="pic"><img src="img/smartfood.jpg" width="1200" height="759" loading="lazy" decoding="async" alt=""></span><b>Smart Food Safe</b><span>Dashboard</span></a></li>
+        <li data-kind="brand" class="later"><a href="#beone-interiors"><span class="pic"><img src="img/beone.jpg" width="1200" height="759" loading="lazy" decoding="async" alt=""></span><b>Beone Interiors</b><span>Interior design brand identity</span></a></li>
+        <li data-kind="brand" class="later"><a href="#al-bandar-cars"><span class="pic"><img src="img/albandar.jpg" width="1200" height="759" loading="lazy" decoding="async" alt=""></span><b>Al Bandar Cars</b><span>Automotive brand identity</span></a></li>
+        <li data-kind="brand" class="later"><a href="#sm-wood"><span class="pic"><img src="img/smwood.jpg" width="1200" height="759" loading="lazy" decoding="async" alt=""></span><b>S&amp;M Wood Industries</b><span>Joinery and interiors, brand identity</span></a></li>
+      </ul>
+      <p class="after"><button type="button" class="btn ink" id="all-work" aria-controls="grid" aria-expanded="false">Show all 19</button></p>
+    </div>
+  </section>
+
+  <section class="light" id="experience" data-tone="light">
+    <div class="wrap">
+      <h2>Professional experience. <span>Designing digital products across SaaS, enterprise, sports and consumer platforms.</span></h2>
+      <div class="jobs">
+      <article class="job" id="freelance">
+        <div class="when"><p>May 2025 – July 2026</p><p>Bengaluru, India</p></div>
+        <div class="card slim">
+          <h3>Freelance</h3>
+          <p class="over">UI/UX and visual design</p>
+          <p>I worked directly with founders and businesses to create digital products, distinctive brand identities, engaging social media content, and cohesive visual experiences across digital and physical touchpoints.</p>
+          <a class="more" href="#independent">See the independent work</a>
         </div>
-        <div class="description-line">
-            Currently designing interfaces & exploring advanced digital interactions.
+      </article>
+      <article class="job" id="white-paper">
+        <div class="when"><p>Apr 2024 – Apr 2025</p><p>Dubai, UAE</p></div>
+        <div class="card">
+          <h3>White Paper Alliance</h3>
+          <p class="over">Enterprise SaaS, sports tech, iGaming and e-commerce</p>
+          <div class="cols"><div><p>White Paper Alliance is a Dubai based digital product company delivering enterprise software and digital experiences across multiple industries. I designed web and mobile products for enterprise, sports, iGaming and lifestyle brands.</p><p>As a UI/UX Designer, I collaborated with multiple product managers, developers and stakeholders to deliver end to end experiences.</p></div><ul class="nums"><li><b>400+</b><span>screens designed</span></li><li><b>11+</b><span>digital products</span></li><li><b>4+</b><span>industries</span></li></ul></div>
+          <dl class="facts"><div><dt>What I did</dt><dd>UX research and discovery, user flows and wireframes, UI design and design systems, branding, creatives and game assets, interactive prototyping, developer handoff</dd></div><div><dt>Clients and products</dt><dd>Playsta, Score Pro, Gaming Godfather, Reel Games, Ishmat, Shaktimaan, Sports Book</dd></div>
+          <div><dt>Case studies</dt><dd class="row"><a class="more" href="#ishmat">Ishmat</a><a class="more" href="#score-pro">Score Pro</a><a class="more" href="#playsta">Playsta</a><a class="more" href="#gaming-godfather">Gaming Godfather</a></dd></div></dl>
+          <div class="strip" role="group" aria-label="More work from White Paper Alliance">
+            <div class="strip-head"><h4>More from White Paper Alliance</h4><div class="arrows"><button type="button" class="round" data-dir="-1" aria-label="Previous pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" class="round" data-dir="1" aria-label="Next pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
+            <ul class="rail" tabindex="0"><li style="--a:1200/1003"><img src="img/sportsbook.jpg" width="1200" height="1003" loading="lazy" decoding="async" alt="A dark dashboard of matches and games"><p><b>Sports Book</b>A dark dashboard of matches and games</p></li><li style="--a:1200/1005"><img src="img/scoring.jpg" width="1200" height="1005" loading="lazy" decoding="async" alt="A console for scoring cricket ball by ball"><p><b>Cricket scoring console</b>A console for scoring cricket ball by ball</p></li><li style="--a:1200/1005"><img src="img/reelgames.jpg" width="1200" height="1005" loading="lazy" decoding="async" alt="Slot reels, a game host and the logo on three phones"><p><b>Reel Games</b>Slot reels, a game host and the logo on three phones</p></li><li style="--a:1700/688"><img src="img/tes.jpg" width="1700" height="688" loading="lazy" decoding="async" alt="A clean deposit form in blue and white"><p><b>TES</b>A clean deposit form in blue and white</p></li><li style="--a:1700/687"><img src="img/shaktimaan.jpg" width="1700" height="687" loading="lazy" decoding="async" alt="A games lobby with a bonus banner"><p><b>Shaktimaan</b>A games lobby with a bonus banner</p></li></ul>
+          </div>
         </div>
-    </footer>
+      </article>
+      <article class="job" id="gameapp">
+        <div class="when"><p>Dec 2021 – Sep 2023</p><p>Bengaluru, India</p></div>
+        <div class="card">
+          <h3>GameApp Tech</h3>
+          <p class="over">Enterprise SaaS, gamification and EdTech</p>
+          <div class="cols"><div><p>GameApp Tech is an enterprise SaaS company specializing in gamified digital products that improve learning, engagement and workforce performance. I worked on scalable web platforms serving enterprise clients across learning, sports and corporate training.</p><p>As a UI/UX Designer, I collaborated with cross functional teams to design intuitive, scalable and user centered digital products.</p></div><ul class="nums"><li><b>20+</b><span>products delivered</span></li><li><b>2 years</b><span>in enterprise SaaS</span></li></ul></div>
+          <dl class="facts"><div><dt>What I did</dt><dd>UX research and discovery, information architecture, user flows and wireframes, UI design and design systems, interactive prototyping, stakeholder collaboration</dd></div><div><dt>Clients and products</dt><dd>ComplioPro-LMS, Nouvobanq, Little Guru, Moyenne, MakeMyTrip, InvestorAi, Sportco, Bajaj Finserv, OGQ, Abacus Seychelles</dd></div>
+          <div><dt>Case studies</dt><dd class="row"><a class="more" href="#compliopro-x">ComplioPro-X</a><a class="more" href="#little-guru">Little Guru</a><a class="more" href="#moyenne-island">Moyenne Island</a><a class="more" href="#go-mmt">Go MMT</a></dd></div></dl>
+          <div class="strip" role="group" aria-label="More work from GameApp Tech">
+            <div class="strip-head"><h4>More from GameApp Tech</h4><div class="arrows"><button type="button" class="round" data-dir="-1" aria-label="Previous pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" class="round" data-dir="1" aria-label="Next pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
+            <ul class="rail" tabindex="0"><li style="--a:1200/1003"><img src="img/sportco-1.jpg" width="1200" height="1003" loading="lazy" decoding="async" alt="Choosing a sport, and a lesson on the laws of football"><p><b>Sportco</b>Choosing a sport, and a lesson on the laws of football</p></li><li style="--a:1700/688"><img src="img/ogq-1.jpg" width="1700" height="688" loading="lazy" decoding="async" alt="Courses, a dashboard and a leaderboard"><p><b>OGQ</b>Courses, a dashboard and a leaderboard</p></li><li style="--a:1200/1005"><img src="img/crossword.jpg" width="1200" height="1005" loading="lazy" decoding="async" alt="A puzzle game with an on-screen keyboard and clues"><p><b>Crossword puzzle</b>A puzzle game with an on-screen keyboard and clues</p></li><li style="--a:1200/1005"><img src="img/sportco-2.jpg" width="1200" height="1005" loading="lazy" decoding="async" alt="A chat screen with a list of conversations"><p><b>Sportco messages</b>A chat screen with a list of conversations</p></li><li style="--a:1700/687"><img src="img/ogq-2.jpg" width="1700" height="687" loading="lazy" decoding="async" alt="Messages, badges and events"><p><b>OGQ community</b>Messages, badges and events</p></li></ul>
+          </div>
+        </div>
+      </article>
+      </div>
+    </div>
+  </section>
 
-    <script>
-        // --- Ambient Background Controller ---
-        const ball1 = document.getElementById('ball1');
-        const ball2 = document.getElementById('ball2');
-        const ball3 = document.getElementById('ball3');
+  
 
-        function animateBackground(time) {
-            const t = time * 0.0004;
+  
 
-            const x1 = Math.sin(t * 0.7) * 90;
-            const y1 = Math.cos(t * 0.5) * 60;
+  <section class="light" id="profile" data-tone="light">
+    <div class="wrap">
+      <h2>Profile</h2>
+      <dl class="specs">
+        <div><dt>Experience</dt><dd><ul>
+          <li><b>Freelance, UI/UX and visual design</b><span>May 2025 – July 2026, Bengaluru</span></li>
+          <li><b>White Paper Alliance, SaaS</b><span>Apr 2024 – Apr 2025, Dubai</span></li>
+          <li><b>GameApp Tech, SaaS</b><span>Dec 2021 – Sep 2023, Bengaluru</span></li></ul></dd></div>
+        <div><dt>Education</dt><dd><ul>
+          <li><b>UI/UX Design Certification</b><span>Designboat UI/UX School, Aug – Dec 2021</span><span>User experience and product design</span></li>
+          <li><b>Bachelor of Hotel Management (BHM)</b><span>Christ (Deemed to be University), Jun 2017 – May 2021</span><span>Customer experience, communication and operations</span></li></ul></dd></div>
+        <div><dt>Core capabilities</dt><dd><ul class="four"><li>Product design</li><li>UI/UX design</li><li>UX research</li><li>Information architecture</li><li>Prototyping</li><li>Design systems</li><li>Visual design</li><li>Brand identity</li></ul></dd></div>
+        <div><dt>Toolkit</dt><dd><ul class="four"><li><b>Design</b><span>Figma, FigJam, Framer, Relume</span></li><li><b>Graphics</b><span>Photoshop, Illustrator</span></li><li><b>Research and AI</b><span>Hotjar, ChatGPT, Claude, Gemini</span></li><li><b>Build</b><span>GitHub, AI assisted HTML/CSS</span></li></ul></dd></div>
+      </dl>
+    </div>
+  </section>
 
-            const x2 = Math.cos(t * 0.6) * -75;
-            const y2 = Math.sin(t * 0.8) * -75;
+  
+<section class="contact" id="contact" data-tone="dark">
+    <div class="pin">
+      <div class="halo">
+        <img src="img/portrait.jpg" width="853" height="853" loading="lazy" decoding="async" alt="Portrait of Vysakh S">
+        <p class="visit">This ring is your visit. <span>Every move you made here, drawn in light.</span></p>
+      </div>
+      <div class="inner">
+        <p class="status"><i></i>Available for freelance and full-time work</p>
+        <h2>Let’s connect</h2>
+        <p class="sub">Always open to thoughtful conversations, interesting product challenges and opportunities to create experiences that make a real difference.</p>
+        <p class="mail"><a class="btn brand" href="mailto:vysakh.official98@gmail.com">vysakh.official98@gmail.com</a><button type="button" class="btn ghost" id="copy">Copy</button></p>
+        <ul class="ways"><li><a href="https://wa.me/917022017654" target="_blank" rel="noopener"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg><b>WhatsApp</b><span>+91 702 201 7654</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></li><li><a href="https://www.linkedin.com/in/vysakhdesigns" target="_blank" rel="noopener"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><b>LinkedIn</b><span>vysakhdesigns</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></li><li><a href="https://www.behance.net/Vysakh_98/projects" target="_blank" rel="noopener"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.969 16.927a2.561 2.561 0 0 0 1.901.677 2.501 2.501 0 0 0 1.531-.475c.362-.235.636-.584.779-.99h2.585a5.091 5.091 0 0 1-1.9 2.896 5.292 5.292 0 0 1-3.091.88 5.839 5.839 0 0 1-2.284-.433 4.871 4.871 0 0 1-1.723-1.211 5.657 5.657 0 0 1-1.08-1.874 7.057 7.057 0 0 1-.383-2.393c-.005-.8.129-1.595.396-2.349a5.313 5.313 0 0 1 5.088-3.604 4.87 4.87 0 0 1 2.376.563c.661.362 1.231.87 1.668 1.485a6.2 6.2 0 0 1 .943 2.133c.194.821.263 1.666.205 2.508h-7.699c-.063.79.184 1.574.688 2.187ZM6.947 4.084a8.065 8.065 0 0 1 1.928.198 4.29 4.29 0 0 1 1.49.638c.418.303.748.711.958 1.182.241.579.357 1.203.341 1.83a3.506 3.506 0 0 1-.506 1.961 3.726 3.726 0 0 1-1.503 1.287 3.588 3.588 0 0 1 2.027 1.437c.464.747.697 1.615.67 2.494a4.593 4.593 0 0 1-.423 2.032 3.945 3.945 0 0 1-1.163 1.413 5.114 5.114 0 0 1-1.683.807 7.135 7.135 0 0 1-1.928.259H0V4.084h6.947Zm-.235 12.9c.308.004.616-.029.916-.099a2.18 2.18 0 0 0 .766-.332c.228-.158.411-.371.534-.619.142-.317.208-.663.191-1.009a2.08 2.08 0 0 0-.642-1.715 2.618 2.618 0 0 0-1.696-.505h-3.54v4.279h3.471Zm13.635-5.967a2.13 2.13 0 0 0-1.654-.619 2.336 2.336 0 0 0-1.163.259 2.474 2.474 0 0 0-.738.62 2.359 2.359 0 0 0-.396.792c-.074.239-.12.485-.137.734h4.769a3.239 3.239 0 0 0-.679-1.785l-.002-.001Zm-13.813-.648a2.254 2.254 0 0 0 1.423-.433c.399-.355.607-.88.56-1.413a1.916 1.916 0 0 0-.178-.891 1.298 1.298 0 0 0-.495-.533 1.851 1.851 0 0 0-.711-.274 3.966 3.966 0 0 0-.835-.073H3.241v3.631h3.293v-.014ZM21.62 5.122h-5.976v1.527h5.976V5.122Z"/></svg><b>Behance</b><span>Vysakh_98</span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></li></ul>
+        <p class="dark-ones" id="left" hidden></p>
+      </div>
+      <footer><p>This portfolio is a snapshot of my journey so far and I’m still building what’s next.</p><p id="clock">Bengaluru, India</p></footer>
+    </div>
+  </section>
+</main>
 
-            const x3 = Math.sin(t * 0.5) * 50;
-            const y3 = Math.cos(t * 0.7) * 95;
+<div class="cases" id="cases">
+    <article class="case" id="compliopro-x" data-n="1" data-name="ComplioPro-X" data-kind="Enterprise compliance platform">
+      <header>
+        <p class="over">Enterprise compliance platform</p>
+        <h2 tabindex="-1">ComplioPro-X</h2>
+        <p class="lead">A gamified enterprise learning platform designed to simplify anti-money laundering (AML), compliance, cybersecurity and corporate policy training through engaging, interactive learning experiences.</p>
+      </header>
+      <figure class="hero-pic"><img src="img/still-compliopro-x.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The ComplioPro-X interface with its parts lifted off, in front of the ring of screens"></figure>
+      <dl class="meta"><div><dt>Company</dt><dd>GameApp Tech, Bengaluru</dd></div><div><dt>Role</dt><dd>UI/UX Designer</dd></div><div><dt>What I did</dt><dd>UX research, user flows, UI design, prototyping and developer handoff</dd></div></dl>
+      <section><h3>Challenge</h3><p>Traditional compliance training was often passive and content heavy, which made it difficult to sustain learner engagement and course completion.</p></section>
+      <section><h3>Goal</h3><p>Transform mandatory training into an intuitive, gamified experience without compromising the clarity required for complex compliance topics.</p></section>
+      <section><h3>My part</h3><p>I designed the learner journeys, interactive assessments, gamification mechanics, progress tracking and reusable UI patterns across the platform.</p></section>
+      <div class="shots screens"><figure class="wide"><div><img src="img/complio-1.jpg" width="1600" height="906" loading="lazy" decoding="async" alt="The performance dashboard: dials for points, badges and certificates around a bar chart"></div><figcaption>The performance dashboard: dials for points, badges and certificates around a bar chart</figcaption></figure><figure class="wide"><div><img src="img/complio-3.jpg" width="1600" height="898" loading="lazy" decoding="async" alt="The game hub for the email fraud stage, with questions answered, coins and points"></div><figcaption>The game hub for the email fraud stage, with questions answered, coins and points</figcaption></figure><figure class="wide"><div><img src="img/complio-2.jpg" width="1600" height="898" loading="lazy" decoding="async" alt="A lesson scene: a phone asks whether to take a call from Artemis"></div><figcaption>A lesson scene: a phone asks whether to take a call from Artemis</figcaption></figure><figure class="wide"><div><img src="img/complio-4.jpg" width="1600" height="901" loading="lazy" decoding="async" alt="The trial stage: a character in front of a globe, with ten locked course topics"></div><figcaption>The trial stage: a character in front of a globe, with ten locked course topics</figcaption></figure></div>
+      <section class="outcome"><h3>Outcome</h3><div><ul class="nums"><li><b>30%</b><span>increase in training completion</span></li><li><b>90%</b><span>improvement in user retention</span></li></ul><ul class="outs"><li>Featured in international media through its deployment at an enterprise client</li></ul></div></section>
+      <div class="links"><a class="more" href="https://compliopro-x.com/gamehub" target="_blank" rel="noopener">Visit ComplioPro-X<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a><a class="more" href="https://www.nation.sc/articles/17137/nouvobanq-employees-complete-aml-course" target="_blank" rel="noopener">Read the article in Seychelles Nation<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></div>
+    </article>
+    <article class="case" id="little-guru" data-n="2" data-name="Little Guru" data-kind="Gamified Sanskrit learning app">
+      <header>
+        <p class="over">Gamified Sanskrit learning app</p>
+        <h2 tabindex="-1">Little Guru</h2>
+        <p class="lead">A government-backed mobile application, developed with the Indian Council for Cultural Relations (ICCR), that uses gamification and AI-powered learning to make Sanskrit accessible to learners worldwide.</p>
+      </header>
+      <figure class="hero-pic"><img src="img/still-little-guru.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The Little Guru interface with its parts lifted off, in front of the ring of screens"></figure>
+      <dl class="meta"><div><dt>Company</dt><dd>GameApp Tech, Bengaluru</dd></div><div><dt>Role</dt><dd>UI/UX Designer</dd></div><div><dt>What I did</dt><dd>Mobile UX, gamification, UI design and interactive learning</dd></div></dl>
+      <section><h3>Challenge</h3><p>Make Sanskrit, a traditionally complex language, more approachable and engaging for learners of different ages and from different parts of the world.</p></section>
+      <section><h3>Goal</h3><p>Create an accessible learning experience that combines structured lessons, gamification and interactive challenges, so that people keep going.</p></section>
+      <section><h3>My part</h3><p>I designed the key learning journeys, lesson interactions, progress experiences and gamified interfaces for the mobile app.</p></section>
+      <div class="shots phones"><figure class="phone"><div><img src="img/guru-1.jpg" width="640" height="1236" loading="lazy" decoding="async" alt="Choosing a level on a river map, where every village hut is a level"></div><figcaption>Choosing a level on a river map, where every village hut is a level</figcaption></figure><figure class="phone"><div><img src="img/guru-2.jpg" width="640" height="1203" loading="lazy" decoding="async" alt="An exercise: choose the words that make a correct sentence"></div><figcaption>An exercise: choose the words that make a correct sentence</figcaption></figure><figure class="phone"><div><img src="img/guru-3.jpg" width="640" height="1215" loading="lazy" decoding="async" alt="A picture quiz: pick the correct Sanskrit word for rice"></div><figcaption>A picture quiz: pick the correct Sanskrit word for rice</figcaption></figure><figure class="phone"><div><img src="img/guru-4.jpg" width="640" height="1239" loading="lazy" decoding="async" alt="The end of a chapter, with a congratulations scroll"></div><figcaption>The end of a chapter, with a congratulations scroll</figcaption></figure></div>
+      <section class="outcome"><h3>Outcome</h3><div><ul class="outs"><li>Officially launched by the Indian Council for Cultural Relations</li><li>Available to Sanskrit learners worldwide on Google Play and the App Store</li><li>Promoted internationally through Indian embassies and diplomatic missions</li></ul></div></section>
+      <div class="links"><a class="more" href="https://apps.apple.com/us/app/little-guru/id1554430408" target="_blank" rel="noopener">See it on the App Store<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a><a class="more" href="https://www.cgisf.gov.in/section/press-releases/press-release-launch-of-little-guru-sanskrit-learning-app/" target="_blank" rel="noopener">Read the government press release<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></div>
+    </article>
+    <article class="case" id="moyenne-island" data-n="3" data-name="Moyenne Island" data-kind="Interactive tourism guide">
+      <header>
+        <p class="over">Interactive tourism guide</p>
+        <h2 tabindex="-1">Moyenne Island</h2>
+        <p class="lead">A digital tourism guide that enriches a visit through interactive storytelling, location-based exploration and gamified experiences across Moyenne Island, Seychelles, in East Africa.</p>
+      </header>
+      <figure class="hero-pic"><img src="img/still-moyenne-island.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The Moyenne Island interface with its parts lifted off, in front of the ring of screens"></figure>
+      <dl class="meta"><div><dt>Company</dt><dd>GameApp Tech, Bengaluru</dd></div><div><dt>Role</dt><dd>UI/UX Designer</dd></div><div><dt>What I did</dt><dd>Mobile UX, information architecture, UI design and gamification</dd></div></dl>
+      <section><h3>Challenge</h3><p>Turn the island’s history, biodiversity and points of interest into an engaging digital experience for the visitors exploring it.</p></section>
+      <section><h3>Goal</h3><p>Create a location-focused companion that encourages exploration through interactive storytelling and gamified discovery.</p></section>
+      <section><h3>My part</h3><p>I designed the mobile experience across island exploration, interactive maps, flora and fauna, points of interest and visitor journeys.</p></section>
+      <div class="shots mixed"><figure class="phone"><div><img src="img/moyenne-1.jpg" width="640" height="1386" loading="lazy" decoding="async" alt="The opening screen of the app"></div><figcaption>The opening screen of the app</figcaption></figure><figure class="phone"><div><img src="img/moyenne-2.jpg" width="640" height="1386" loading="lazy" decoding="async" alt="The interactive map with the landmarks of the island"></div><figcaption>The interactive map with the landmarks of the island</figcaption></figure><figure class="phone"><div><img src="img/moyenne-3.jpg" width="640" height="1386" loading="lazy" decoding="async" alt="A flower from the island, with video, info and a quiz"></div><figcaption>A flower from the island, with video, info and a quiz</figcaption></figure><figure class="wide sheet-pic"><div><img src="img/moyenne-4.jpg" width="1400" height="1050" loading="lazy" decoding="async" alt="The tourist flow, drawn as a chart before any screen was designed"></div><figcaption>The tourist flow, drawn as a chart before any screen was designed</figcaption></figure></div>
+      <section class="outcome"><h3>Outcome</h3><div><ul class="outs"><li>The official tourism application of Moyenne Island, Seychelles</li><li>Launched by the then President of Seychelles, Wavel Ramkalawan</li><li>Available to visitors worldwide on Google Play and the App Store</li></ul></div></section>
+      <div class="links"><a class="more" href="https://apps.apple.com/lv/app/moyenne-island/id1634015972" target="_blank" rel="noopener">See it on the App Store<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a><a class="more" href="https://www.nation.sc/articles/14420/time-capsule-placed-on-moyenne-island" target="_blank" rel="noopener">Read the article in Seychelles Nation<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></div>
+    </article>
+    <article class="case" id="go-mmt" data-n="4" data-name="Go MMT" data-kind="Employee training for MakeMyTrip">
+      <header>
+        <p class="over">Employee training for MakeMyTrip</p>
+        <h2 tabindex="-1">Go MMT</h2>
+        <p class="lead">A gamified enterprise learning platform created for MakeMyTrip to improve employee onboarding and compliance training through interactive learning journeys and intuitive interfaces.</p>
+      </header>
+      <figure class="hero-pic"><img src="img/still-go-mmt.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The Go MMT interface with its parts lifted off, in front of the ring of screens"></figure>
+      <dl class="meta"><div><dt>Company</dt><dd>GameApp Tech, Bengaluru</dd></div><div><dt>Role</dt><dd>UI/UX Designer</dd></div><div><dt>What I did</dt><dd>Enterprise UX, gamification, UI design and learning experience</dd></div></dl>
+      <section><h3>Challenge</h3><p>Corporate onboarding and training can become repetitive and difficult to navigate, which makes employees less likely to engage with essential content.</p></section>
+      <section><h3>Goal</h3><p>Create a structured and engaging training experience that makes learning easier to navigate, complete and track.</p></section>
+      <section><h3>My part</h3><p>I designed gamified learning journeys, interactive modules, assessments and progress experiences for employees across the platform.</p></section>
+      <div class="shots screens"><figure class="wide"><div><img src="img/gommt-1.jpg" width="1600" height="985" loading="lazy" decoding="async" alt="The topic menu: flights, hotels, ground transport, holidays and more"></div><figcaption>The topic menu: flights, hotels, ground transport, holidays and more</figcaption></figure><figure class="wide"><div><img src="img/gommt-2.jpg" width="1400" height="862" loading="lazy" decoding="async" alt="The start of a short quiz, shown on a globe"></div><figcaption>The start of a short quiz, shown on a globe</figcaption></figure><figure class="wide"><div><img src="img/gommt-3.jpg" width="1400" height="862" loading="lazy" decoding="async" alt="A quiz question with four answers"></div><figcaption>A quiz question with four answers</figcaption></figure><figure class="wide"><div><img src="img/gommt-4.jpg" width="1400" height="862" loading="lazy" decoding="async" alt="The feedback for a correct answer"></div><figcaption>The feedback for a correct answer</figcaption></figure></div>
+      <section class="outcome"><h3>Outcome</h3><div><ul class="nums"><li><b>99%</b><span>training completion rate, reported by the client</span></li></ul><ul class="outs"><li>Gamified learning delivered to MakeMyTrip employees</li><li>Simpler onboarding through interactive journeys</li></ul></div></section>
+      <div class="links"><a class="more" href="https://go-mmt.gameapp.tech/" target="_blank" rel="noopener">Visit Go MMT<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></div>
+    </article>
+    <article class="case" id="ishmat" data-n="5" data-name="Ishmat" data-kind="Premium athleisure store">
+      <header>
+        <p class="over">Premium athleisure store</p>
+        <h2 tabindex="-1">Ishmat</h2>
+        <p class="lead">A premium fashion e-commerce platform designed for seamless shopping, with modern visuals, intuitive navigation and responsive product journeys.</p>
+      </header>
+      <figure class="hero-pic"><img src="img/still-ishmat.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The Ishmat interface with its parts lifted off, in front of the ring of screens"></figure>
+      <dl class="meta"><div><dt>Company</dt><dd>White Paper Alliance, Dubai</dd></div><div><dt>Role</dt><dd>UI/UX Designer</dd></div><div><dt>What I did</dt><dd>E-commerce UX, responsive design, UI design and visual systems</dd></div></dl>
+      <section><h3>Challenge</h3><p>Create a premium shopping experience that shows an extensive athleisure collection while keeping product discovery intuitive and visually engaging.</p></section>
+      <section><h3>Goal</h3><p>Build a responsive e-commerce experience that balances strong brand storytelling with seamless browsing and product exploration.</p></section>
+      <section><h3>My part</h3><p>I designed the key shopping journeys, product discovery, responsive interfaces and visual systems across the platform.</p></section>
+      <div class="shots mixed"><figure class="phone"><div><img src="img/ishmat-1.jpg" width="640" height="1386" loading="lazy" decoding="async" alt="The product list on a phone"></div><figcaption>The product list on a phone</figcaption></figure><figure class="phone"><div><img src="img/ishmat-2.jpg" width="640" height="1386" loading="lazy" decoding="async" alt="A product page on a phone"></div><figcaption>A product page on a phone</figcaption></figure><figure class="phone"><div><img src="img/ishmat-3.jpg" width="640" height="1386" loading="lazy" decoding="async" alt="Colour, size and delivery options"></div><figcaption>Colour, size and delivery options</figcaption></figure><figure class="wide"><div><img src="img/ishmat-4.jpg" width="1408" height="803" loading="lazy" decoding="async" alt="The large menu of the desktop site"></div><figcaption>The large menu of the desktop site</figcaption></figure><figure class="wide"><div><img src="img/ishmat-5.jpg" width="1408" height="780" loading="lazy" decoding="async" alt="The section about co-creators on the desktop site"></div><figcaption>The section about co-creators on the desktop site</figcaption></figure></div>
+      <section class="outcome"><h3>Outcome</h3><div><ul class="outs"><li>A responsive e-commerce experience across desktop and mobile</li><li>Simpler product discovery through intuitive navigation</li><li>A scalable design that is ready for product launches</li></ul></div></section>
+      <div class="links"><a class="more" href="https://www.ishmat.com/" target="_blank" rel="noopener">Visit ishmat.com<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></div>
+    </article>
+    <article class="case" id="score-pro" data-n="6" data-name="Score Pro" data-kind="Live sports scoring app">
+      <header>
+        <p class="over">Live sports scoring app</p>
+        <h2 tabindex="-1">Score Pro</h2>
+        <p class="lead">A mobile-first sports scoring application designed to deliver live match updates, fixtures and score tracking through a clean and intuitive interface for enthusiasts across the globe.</p>
+      </header>
+      <figure class="hero-pic"><img src="img/still-score-pro.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The Score Pro interface with its parts lifted off, in front of the ring of screens"></figure>
+      <dl class="meta"><div><dt>Company</dt><dd>White Paper Alliance, Dubai</dd></div><div><dt>Role</dt><dd>UI/UX Designer</dd></div><div><dt>What I did</dt><dd>Mobile UX, sports tech, UI design and interaction design</dd></div></dl>
+      <section><h3>Challenge</h3><p>Present live scores, fixtures and match states in a compact mobile interface, while keeping rapidly changing information easy to scan.</p></section>
+      <section><h3>Goal</h3><p>Create a mobile-first experience that helps sports fans quickly understand live match status, scores and upcoming fixtures.</p></section>
+      <section><h3>My part</h3><p>I designed the core mobile journeys, live score interfaces, match states, navigation and reusable components for the app.</p></section>
+      <div class="shots phones"><figure class="phone"><div><img src="img/scorepro-3.jpg" width="640" height="1386" loading="lazy" decoding="async" alt="A live match: score, overs and win probability"></div><figcaption>A live match: score, overs and win probability</figcaption></figure><figure class="phone"><div><img src="img/scorepro-4.jpg" width="640" height="1386" loading="lazy" decoding="async" alt="Partnerships during a match"></div><figcaption>Partnerships during a match</figcaption></figure><figure class="phone"><div><img src="img/scorepro-5.jpg" width="640" height="1386" loading="lazy" decoding="async" alt="A news article"></div><figcaption>A news article</figcaption></figure><figure class="phone"><div><img src="img/scorepro-2.jpg" width="640" height="1386" loading="lazy" decoding="async" alt="The introduction to all sports"></div><figcaption>The introduction to all sports</figcaption></figure></div>
+      <section class="outcome"><h3>Outcome</h3><div><ul class="nums"><li><b>20%</b><span>improvement in task completion during testing</span></li></ul><ul class="outs"><li>A scalable mobile experience for live sports coverage</li><li>Real-time match information made simpler through clear visual hierarchy</li></ul></div></section>
+      <div class="links"><p class="quiet">Score Pro has not launched yet, so there is no link to share.</p></div>
+    </article>
+    <article class="case" id="playsta" data-n="7" data-name="Playsta" data-kind="Digital entertainment and iGaming platform">
+      <header>
+        <p class="over">Digital entertainment and iGaming platform</p>
+        <h2 tabindex="-1">Playsta</h2>
+        <p class="lead">A very high-traffic digital entertainment platform designed to simplify navigation, promotions, payments and user journeys across sports and interactive iGaming experiences at scale.</p>
+      </header>
+      <figure class="hero-pic"><img src="img/still-playsta.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The Playsta interface with its parts lifted off, in front of the ring of screens"></figure>
+      <dl class="meta"><div><dt>Company</dt><dd>White Paper Alliance, Dubai</dd></div><div><dt>Role</dt><dd>UI/UX Designer</dd></div><div><dt>What I did</dt><dd>Complex UX, information architecture, UI design and design systems</dd></div></dl>
+      <section><h3>Challenge</h3><p>Organise a content-heavy platform of sports, live events, casino games and promotions without overwhelming users.</p></section>
+      <section><h3>Goal</h3><p>Create an intuitive interface that simplifies discovery and helps users move through complex content categories efficiently.</p></section>
+      <section><h3>My part</h3><p>I designed high-density interfaces, game discovery journeys, promotional experiences and scalable UI patterns across the platform.</p></section>
+      <div class="shots screens"><figure class="wide"><div><img src="img/playsta-1.jpg" width="1520" height="852" loading="lazy" decoding="async" alt="The home page: a banner, promotions and rows of games"></div><figcaption>The home page: a banner, promotions and rows of games</figcaption></figure><figure class="wide"><div><img src="img/playsta-4.jpg" width="1552" height="869" loading="lazy" decoding="async" alt="The account dashboard: balances, charts, transactions and games"></div><figcaption>The account dashboard: balances, charts, transactions and games</figcaption></figure><figure class="wide"><div><img src="img/playsta-2.jpg" width="1500" height="833" loading="lazy" decoding="async" alt="The welcome and login page"></div><figcaption>The welcome and login page</figcaption></figure><figure class="wide"><div><img src="img/playsta-3.jpg" width="1500" height="837" loading="lazy" decoding="async" alt="The withdrawal form"></div><figcaption>The withdrawal form</figcaption></figure></div>
+      <section class="outcome"><h3>Outcome</h3><div><ul class="nums"><li><b>40%</b><span>improvement in user engagement, reported by the client</span></li></ul><ul class="outs"><li>Simpler navigation across several gaming and sports categories</li><li>Scalable UI patterns for a high volume of content</li></ul></div></section>
+      <div class="links"><a class="more" href="https://playsta.com/home" target="_blank" rel="noopener">Visit playsta.com<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></div>
+    </article>
+    <article class="case" id="gaming-godfather" data-n="8" data-name="Gaming Godfather" data-kind="B2B platform for gaming operators">
+      <header>
+        <p class="over">B2B platform for gaming operators</p>
+        <h2 tabindex="-1">Gaming Godfather</h2>
+        <p class="lead">A B2B enterprise platform that offers sportsbook, casino, exchange and back office solutions, with scalable interfaces for operators and business users across several iGaming products.</p>
+      </header>
+      <figure class="hero-pic"><img src="img/still-gaming-godfather.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The Gaming Godfather interface with its parts lifted off, in front of the ring of screens"></figure>
+      <dl class="meta"><div><dt>Company</dt><dd>White Paper Alliance, Dubai</dd></div><div><dt>Role</dt><dd>UI/UX Designer</dd></div><div><dt>What I did</dt><dd>B2B UX, information architecture, responsive design and UI systems</dd></div></dl>
+      <section><h3>Challenge</h3><p>Present complex sportsbook, casino, exchange and back office solutions clearly to operators who are evaluating several enterprise products.</p></section>
+      <section><h3>Goal</h3><p>Transform technical B2B offerings into a structured digital experience that makes products easier to understand, compare and explore.</p></section>
+      <section><h3>My part</h3><p>I designed product discovery journeys, enterprise interfaces, responsive layouts and scalable UI components across the platform.</p></section>
+      <div class="shots screens"><figure class="wide"><div><img src="img/godfather-1.jpg" width="1600" height="898" loading="lazy" decoding="async" alt="The home page for operators"></div><figcaption>The home page for operators</figcaption></figure><figure class="wide"><div><img src="img/godfather-4.jpg" width="1600" height="895" loading="lazy" decoding="async" alt="The back office product page"></div><figcaption>The back office product page</figcaption></figure><figure class="wide"><div><img src="img/godfather-2.jpg" width="1360" height="755" loading="lazy" decoding="async" alt="White label and casino integration, side by side"></div><figcaption>White label and casino integration, side by side</figcaption></figure><figure class="wide"><div><img src="img/godfather-3.jpg" width="1360" height="754" loading="lazy" decoding="async" alt="The company in numbers, above the exchange product"></div><figcaption>The company in numbers, above the exchange product</figcaption></figure></div>
+      <section class="outcome"><h3>Outcome</h3><div><ul class="nums"><li><b>60%</b><span>increase in sales enquiries, reported by the client</span></li><li><b>35%</b><span>revenue growth, reported by the client</span></li></ul><ul class="outs"><li>Several B2B products brought together in one structured experience</li><li>Complex enterprise gaming solutions made simpler to discover</li></ul></div></section>
+      <div class="links"><a class="more" href="https://gaminggodfather.com/" target="_blank" rel="noopener">Visit gaminggodfather.com<svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-6.5 0H16v6.5"/></svg></a></div>
+    </article>
+    <article class="case" id="felt" data-n="9" data-name="Felt" data-kind="Emotional memory and reflection app">
+      <header>
+        <p class="over">Emotional memory and reflection app</p>
+        <h2 tabindex="-1">Felt</h2>
+        <p class="lead">Felt helps neurodivergent people capture meaningful conversations, process complex emotions and revisit thoughts that often remain unspoken.</p>
+      </header>
+      <figure class="hero-pic"><img src="img/still-felt.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="The Felt wireframes with their parts lifted off, still half a drawing"></figure>
+      <dl class="meta"><div><dt>Company</dt><dd>Self initiated</dd></div><div><dt>Status</dt><dd>In progress</dd></div><div><dt>What I did</dt><dd>User research, product thinking, flows and wireframes</dd></div></dl>
+      <section><h3>Challenge</h3><p>Meaningful conversations, emotions and unspoken thoughts are often forgotten or left unprocessed. That makes it difficult to understand emotional patterns and relationships over time, especially for neurodivergent people.</p></section>
+      <section><h3>Goal</h3><p>Create a thoughtful digital space where people can capture conversations, process emotions and revisit meaningful moments with greater clarity and self awareness.</p></section>
+      <section><h3>Research</h3><p>I interviewed five participants, with a particular focus on neurodivergent experiences, to learn how people remember meaningful conversations, process unresolved emotions and revisit unspoken thoughts.</p></section>
+      <div class="learned"><h3>What I learned</h3><ol><li><h4><span>Conversations fade,</span> <span>but emotions remain.</span></h4><p>People often remember how an interaction made them feel while forgetting the exact details of what was said.</p></li><li><h4><span>Unspoken thoughts</span> <span>need somewhere to go.</span></h4><p>Many participants described mentally revisiting things they wanted to say but never expressed.</p></li><li><h4><span>Emotional patterns</span> <span>are difficult to recognise over time.</span></h4><p>Without a structured way to reflect, recurring triggers, feelings and relationship dynamics can remain invisible.</p></li><li><h4><span>Reflection should feel supportive,</span> <span>not clinical.</span></h4><p>Users need a private, low-pressure space that encourages reflection without making the experience feel like therapy or a medical tool.</p></li></ol></div>
+      <section><h3>Design opportunity</h3><p class="ask">How might we help people capture meaningful conversations, process emotions and recognise patterns over time without making reflection feel overwhelming?</p></section>
+      <div class="stories"><h3>What Felt will do, as user stories</h3><ul><li><b>A thread for every person</b><p>“I can organize emotional memories by individual relationships.”</p></li><li><b>Emotions as tags</b><p>“I can better understand how different interactions affect me.”</p></li><li><b>Voice notes</b><p>“I can express myself more easily during fatigue.”</p></li><li><b>Unspoken thoughts</b><p>“I can reflect on unspoken thoughts without judgment.”</p></li><li><b>Emotional patterns</b><p>“I can gain insight into who supports or drains me.”</p></li><li><b>A relationship timeline</b><p>“I can spot recurring issues or beautiful growth moments.”</p></li></ul></div>
+      <div class="shots"><figure class="wide"><div><img src="img/felt-1.jpg" width="1700" height="974" loading="lazy" decoding="async" alt="The flow of Felt, mapped out"></div><figcaption>The flow of Felt, mapped out</figcaption></figure><figure class="half"><div><img src="img/felt-2.jpg" width="1096" height="1203" loading="lazy" decoding="async" alt="Notes from the five interviews"></div><figcaption>Notes from the five interviews</figcaption></figure><figure class="half"><div><img src="img/felt-6.jpg" width="1300" height="1089" loading="lazy" decoding="async" alt="Signing in and verification"></div><figcaption>Signing in and verification</figcaption></figure><figure class="half"><div><img src="img/felt-7.jpg" width="1300" height="1088" loading="lazy" decoding="async" alt="Settings, profile and the guide to Felt"></div><figcaption>Settings, profile and the guide to Felt</figcaption></figure><figure class="wide"><div><img src="img/felt-4.jpg" width="1700" height="974" loading="lazy" decoding="async" alt="What people need, turned into features"></div><figcaption>What people need, turned into features</figcaption></figure></div>
+      <section><h3>Today</h3><p>Felt is currently in progress. The research, the user stories and the flows are in place, and the screens are being designed. That is why it is the one project on this site that is still half a drawing.</p></section>
+    </article>
+    <article class="case little" id="movr" data-name="MOVR" data-kind="AI health and wellness">
+      <header><p class="over">AI health and wellness</p><h2 tabindex="-1">MOVR</h2><p class="lead">Reimagined an AI-powered health platform to make complex movement intelligence more accessible and visually engaging.</p><p class="quiet">Design assessment</p></header>
+      <figure class="hero-pic"><img src="img/movr.jpg" width="1300" height="807" loading="lazy" decoding="async" alt="A hand holding a phone with the MOVR AI home screen, on purple, with a glowing running figure"></figure>
+    </article>
+    <article class="case little" id="vision-pro" data-name="Apple Vision Pro concepts" data-kind="Spatial computing">
+      <header><p class="over">Spatial computing</p><h2 tabindex="-1">Apple Vision Pro concepts</h2><p class="lead">Explored spatial interfaces for navigation, entertainment and communication alongside the launch of Apple Vision Pro.</p><p class="quiet">Self-initiated</p></header>
+      <figure class="hero-pic"><img src="img/visionpro.jpg" width="1300" height="1210" loading="lazy" decoding="async" alt="A spatial television concept: a film window and a row of posters floating in a living room"></figure>
+    </article>
+    <article class="case little" id="sahim-souq" data-name="Sahim Souq" data-kind="FinTech, bilingual web and mobile">
+      <header><p class="over">FinTech, bilingual web and mobile</p><h2 tabindex="-1">Sahim Souq</h2><p class="lead">Designed an Arabic and English trading platform with responsive interfaces and complex financial workflows.</p><p class="quiet">Self-initiated</p></header>
+      <figure class="hero-pic"><img src="img/sahim.jpg" width="1500" height="705" loading="lazy" decoding="async" alt="Sahim Souq on a phone in dark blue, next to a keyboard, a coffee and its logo, the Arabic letter seen"></figure>
+    </article>
+    <article class="case little" id="refrocast-tech" data-name="Refrocast-Tech" data-kind="Industrial engineering, branding">
+      <header><p class="over">Industrial engineering, branding</p><h2 tabindex="-1">Refrocast-Tech</h2><p class="lead">Created an industrial identity across logo design, business cards and branded safety equipment.</p><p class="quiet">Freelance</p></header>
+      <figure class="hero-pic"><img src="img/refrocast.jpg" width="1300" height="807" loading="lazy" decoding="async" alt="The Refrocast-Tech flame logo on a building, and on a blue safety helmet"></figure>
+    </article>
+    <article class="case little" id="tiktik-shop" data-name="TikTik Shop" data-kind="AI fashion e-commerce">
+      <header><p class="over">AI fashion e-commerce</p><h2 tabindex="-1">TikTik Shop</h2><p class="lead">Designed an AI-powered fashion shopping experience exploring tailored discovery and intelligent product recommendations.</p><p class="quiet">Design assessment</p></header>
+      <figure class="hero-pic"><img src="img/tiktik.jpg" width="1300" height="807" loading="lazy" decoding="async" alt="TikTik Shop’s AI fashion store on a phone and a tablet"></figure>
+    </article>
+    <article class="case little" id="middle-east-fuji" data-name="Middle East Fuji" data-kind="Brand identity">
+      <header><p class="over">Brand identity</p><h2 tabindex="-1">Middle East Fuji</h2><p class="lead">Developed a brand identity proposal for an international company’s design competition.</p><p class="quiet">Design competition</p></header>
+      <figure class="hero-pic"><img src="img/fuji.jpg" width="1600" height="574" loading="lazy" decoding="async" alt="The proposed Middle East Fuji logo in white on a blue street sign"></figure>
+    </article>
+    <article class="case little" id="sketch-brahma" data-name="Sketch Brahma" data-kind="Dashboard UX">
+      <header><p class="over">Dashboard UX</p><h2 tabindex="-1">Sketch Brahma</h2><p class="lead">Designed an enterprise dashboard to simplify complex data, improve visual clarity and support efficient decision making.</p><p class="quiet">Design assessment</p></header>
+      <figure class="hero-pic"><img src="img/sketchbrahma.jpg" width="1500" height="705" loading="lazy" decoding="async" alt="The Sketch Brahma dashboard on a desktop, a tablet and a phone"></figure>
+    </article>
+    <article class="case little" id="sakura-patisserie" data-name="Sakura Patisserie" data-kind="Hospitality, brand concept">
+      <header><p class="over">Hospitality, brand concept</p><h2 tabindex="-1">Sakura Patisserie</h2><p class="lead">Created a premium patisserie identity exploring logo design, pattern design, packaging and visual systems.</p><p class="quiet">Self-initiated</p></header>
+      <figure class="hero-pic"><img src="img/sakura.jpg" width="1600" height="499" loading="lazy" decoding="async" alt="Sakura Patisserie’s packaging: boxes and cards with a blossom pattern in violet and white"></figure>
+    </article>
+    <article class="case little" id="brioche" data-name="Brioche" data-kind="Recruitment SaaS, web and mobile">
+      <header><p class="over">Recruitment SaaS, web and mobile</p><h2 tabindex="-1">Brioche</h2><p class="lead">Designed a multi-platform recruitment experience covering candidate management, hiring workflows and data-intensive dashboards.</p><p class="quiet">Design assessment</p></header>
+      <figure class="hero-pic"><img src="img/brioche.jpg" width="1300" height="1210" loading="lazy" decoding="async" alt="A hand holding a phone with Brioche’s hiring dashboard: progress line, percentage rings and today’s schedule"></figure>
+    </article>
+    <article class="case little" id="raga" data-name="Raga" data-kind="Restaurant identity">
+      <header><p class="over">Restaurant identity</p><h2 tabindex="-1">Raga</h2><p class="lead">Designed the identity of a restaurant.</p><p class="quiet">Freelance</p></header>
+      <figure class="hero-pic"><img src="img/raga.jpg" width="1200" height="759" loading="lazy" decoding="async" alt="The Raga logo glowing on a black shop front"></figure>
+    </article>
+    <article class="case little" id="ela" data-name="Éla" data-kind="Plant care, mobile and web">
+      <header><p class="over">Plant care, mobile and web</p><h2 tabindex="-1">Éla</h2><p class="lead">My first end-to-end UI/UX design project, covering research, user flows, wireframes and responsive digital experiences.</p><p class="quiet">Academic project</p></header>
+      <figure class="hero-pic"><img src="img/ela.jpg" width="1600" height="498" loading="lazy" decoding="async" alt="Éla on a row of tilted phones: plant shop screens around a green splash screen with the logo"></figure>
+    </article>
+    <article class="case little" id="groden" data-name="Groden" data-kind="Petroleum and energy, brand identity">
+      <header><p class="over">Petroleum and energy, brand identity</p><h2 tabindex="-1">Groden</h2><p class="lead">Developed the brand identity and digital presence for a petroleum business in Coimbatore, Tamil Nadu.</p><p class="quiet">Freelance</p></header>
+      <figure class="hero-pic"><img src="img/groden.jpg" width="1500" height="705" loading="lazy" decoding="async" alt="The Groden logo, with a flame for the letter o, over laptops and tablets showing the dark website"></figure>
+    </article>
+    <article class="case little" id="yureka-kitchen" data-name="Yureka Kitchen" data-kind="Food and beverage, complete brand identity">
+      <header><p class="over">Food and beverage, complete brand identity</p><h2 tabindex="-1">Yureka Kitchen</h2><p class="lead">Built a complete visual identity across logo design, trifold menus, stickers and digital experiences.</p><p class="quiet">Freelance</p></header>
+      <figure class="hero-pic"><img src="img/yureka.jpg" width="1300" height="1110" loading="lazy" decoding="async" alt="Yureka Kitchen’s identity in yellow, black and white: laptops with the website above a row of round stickers"></figure>
+    </article>
+    <article class="case little" id="blooming-tales" data-name="Blooming Tales Cafe" data-kind="Social media campaigns and print">
+      <header><p class="over">Social media campaigns and print</p><h2 tabindex="-1">Blooming Tales Cafe</h2><p class="lead">Created social media campaigns, posters, stories and print for a Bengaluru cafe.</p><p class="quiet">Freelance</p></header>
+      <figure class="hero-pic"><img src="img/blooming.jpg" width="1300" height="1210" loading="lazy" decoding="async" alt="Eight phone screens with cafe posts, from taro shakes to festival greetings"></figure>
+    </article>
+    <article class="case little" id="imperial-alliance" data-name="Imperial Alliance" data-kind="Real estate brand identity">
+      <header><p class="over">Real estate brand identity</p><h2 tabindex="-1">Imperial Alliance</h2><p class="lead">Designed the brand identity of a real estate consultancy.</p><p class="quiet">Freelance</p></header>
+      <figure class="hero-pic"><img src="img/imperial.jpg" width="1200" height="759" loading="lazy" decoding="async" alt="The Imperial Alliance logo: towers forming a crown, on black"></figure>
+    </article>
+    <article class="case little" id="smart-food-safe" data-name="Smart Food Safe" data-kind="Dashboard">
+      <header><p class="over">Dashboard</p><h2 tabindex="-1">Smart Food Safe</h2><p class="lead">Designed a dashboard as a design assessment.</p><p class="quiet">Design assessment</p></header>
+      <figure class="hero-pic"><img src="img/smartfood.jpg" width="1200" height="759" loading="lazy" decoding="async" alt="The Smart Food Safe dashboard on a folding laptop"></figure>
+    </article>
+    <article class="case little" id="beone-interiors" data-name="Beone Interiors" data-kind="Interior design brand identity">
+      <header><p class="over">Interior design brand identity</p><h2 tabindex="-1">Beone Interiors</h2><p class="lead">Designed the brand identity of an interior design business.</p><p class="quiet">Freelance</p></header>
+      <figure class="hero-pic"><img src="img/beone.jpg" width="1200" height="759" loading="lazy" decoding="async" alt="The Beone Interiors logo in dark green on beige"></figure>
+    </article>
+    <article class="case little" id="al-bandar-cars" data-name="Al Bandar Cars" data-kind="Automotive brand identity">
+      <header><p class="over">Automotive brand identity</p><h2 tabindex="-1">Al Bandar Cars</h2><p class="lead">Designed a bilingual brand identity for a car business.</p><p class="quiet">Freelance</p></header>
+      <figure class="hero-pic"><img src="img/albandar.jpg" width="1200" height="759" loading="lazy" decoding="async" alt="The Al Bandar Cars logo in English and Arabic, with the outline of a sports car"></figure>
+    </article>
+    <article class="case little" id="sm-wood" data-name="S&amp;M Wood Industries" data-kind="Joinery and interiors, brand identity">
+      <header><p class="over">Joinery and interiors, brand identity</p><h2 tabindex="-1">S&amp;M Wood Industries</h2><p class="lead">Designed the identity of a joinery and interiors business.</p><p class="quiet">Freelance</p></header>
+      <figure class="hero-pic"><img src="img/smwood.jpg" width="1200" height="759" loading="lazy" decoding="async" alt="The S&amp;M Wood Industries sign on a workshop roof"></figure>
+    </article>
+</div>
 
-            ball1.style.transform = `translate3d(${x1}px, ${y1}px, 0)`;
-            ball2.style.transform = `translate3d(${x2}px, ${y2}px, 0)`;
-            ball3.style.transform = `translate3d(${x3}px, ${y3}px, 0)`;
+<dialog class="sheet" id="sheet" aria-label="Case study">
+  <div class="panel">
+    <div class="sheet-bar"><p><b></b><span></span></p><button type="button" class="round" id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11-11 11"/></svg></button><i class="line"></i></div>
+    <div class="body"></div>
+    <a class="next" href="#"><div><span class="over">Next project</span><b></b><span class="kind"></span><i class="line"></i><span class="hint">Keep scrolling or tap to continue</span><img class="peek" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></div></a>
+  </div>
+</dialog>
+<p class="vh" id="say" role="status"></p>
 
-            requestAnimationFrame(animateBackground);
-        }
-        requestAnimationFrame(animateBackground);
-
-        // --- Clipboard Interactivity ---
-        const emailBtn = document.getElementById('email-btn');
-        emailBtn.addEventListener('click', () => {
-            const targetEmail = emailBtn.getAttribute('data-email');
-            navigator.clipboard.writeText(targetEmail).then(() => {
-                emailBtn.textContent = 'Copied';
-                emailBtn.style.borderColor = 'rgba(52, 199, 89, 0.4)';
-                
-                setTimeout(() => {
-                    emailBtn.textContent = 'Email Me';
-                    emailBtn.style.borderColor = '';
-                }, 2000);
-            }).catch(() => {
-                window.location.href = `mailto:${targetEmail}`;
-            });
-        });
-
-        // --- Clock Calculation (IST / UTC +5:30) ---
-        function refreshClock() {
-            const clockNode = document.getElementById('local-clock');
-            
-            const d = new Date();
-            const utc = d.getTime() + (d.getTimezoneOffset() * 60000);
-            const istDate = new Date(utc + (3600000 * 5.5));
-
-            let hours = istDate.getHours();
-            let minutes = istDate.getMinutes();
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-
-            hours = hours % 12;
-            hours = hours ? hours : 12;
-            
-            const strHours = hours < 10 ? '0' + hours : hours;
-            const strMinutes = minutes < 10 ? '0' + minutes : minutes;
-
-            clockNode.textContent = `BENGALURU, IN — ${strHours}:${strMinutes} ${ampm}`;
-        }
-        refreshClock();
-        setInterval(refreshClock, 1000);
-    </script>
+<script src="js/screens.js"></script>
+<script src="js/ink.js"></script>
+<script src="js/ring.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>
